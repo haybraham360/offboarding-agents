@@ -38,8 +38,7 @@ Employee = {
 - **In Progress:** 1–5 done
 - **Ready for Final Pay:** 6 of 6 done, not yet paid
 - **Closed:** 6 of 6 done AND amount entered AND pay date entered AND paid === true
-- **Overdue:** lastWorkingDay < today (local date) AND status is not Closed.
-
+- **Overdue:** lastWorkingDay < today (local date) AND status is not Closed
 
 ## 4. Fixed function names
 `js/config.js` (globals):
