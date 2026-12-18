@@ -40,9 +40,17 @@ Employee = {
 - **Closed:** 6 of 6 done AND amount entered AND pay date entered AND paid === true
 - **Overdue:** lastWorkingDay < today (local date) AND status is not Closed
 
+### Orchestrator decisions after wave 1 (see CONFLICT-LOG.md #1–#8)
+- Delete is kept, with a confirmation.
+- Dashboard totals always count ALL employees. The list shows "Showing X of Y".
+- Unticking a clearance on a Closed case asks first. If confirmed, the case reopens and `paid` becomes false.
+- "Paid" is locked until all 6 clearances, amount and pay date are done. No extra confirmation.
+- Naira shows kobo only when non-zero: ₦1,500,000 · ₦2,500.50.
+- Corrupt saved data is copied once to `dokitami.offboarding.v1.backup` before anything overwrites it.
+
 ## 4. Fixed function names
 `js/config.js` (globals):
-`DEPARTMENTS`, `EXIT_TYPES`, `CLEARANCE_ITEMS` (array of `{ key, label }` in order Handover, Manager, IT, Admin, Finance, HR), `STATUS` (`NOT_STARTED`, `IN_PROGRESS`, `READY`, `CLOSED` → display strings), `STORAGE_KEY = 'dokitami.offboarding.v1'`
+`DEPARTMENTS` (= Administration, Customer Service, Finance, Human Resources, IT, Operations, Sales & Marketing), `EXIT_TYPES`, `CLEARANCE_ITEMS` (array of `{ key, label }` in order Handover, Manager, IT, Admin, Finance, HR), `STATUS` (`NOT_STARTED`, `IN_PROGRESS`, `READY`, `CLOSED` → display strings), `STORAGE_KEY = 'dokitami.offboarding.v1'`
 
 `js/status.js` (pure, no DOM):
 - `computeStatus(employee) → string` (one of STATUS values)
@@ -54,7 +62,8 @@ Employee = {
 
 `js/storage.js`:
 - `loadEmployees() → { employees: Employee[], warning: string | null }` (never throws; bad data → empty list + warning; missing fields filled with defaults)
-- `saveEmployees(employees) → void`
+- `saveEmployees(employees) → void` (never throws)
+- `lastSaveSucceeded() → boolean` (added after wave 1, conflict #1: lets the UI warn when a save failed)
 
 `status.js` and `storage.js` end with:
 ```js
@@ -67,7 +76,7 @@ if (typeof module !== 'undefined') module.exports = { ... };
 |---|---|
 | `docs/SPEC.md` | spec-writer |
 | `index.html`, `js/*.js` | builder |
-| `css/styles.css` | builder creates a basic version in wave 1 → docs-polisher owns it in wave 3 |
+| `css/*.css` | builder creates a basic version in wave 1 → docs-polisher owns all CSS files from wave 3 |
 | `tests/*`, `docs/TEST-PLAN.md`, `docs/BUG-LOG.md` | qa-tester |
 | `README.md` | docs-polisher |
 | `CONTRACT.md`, `CONFLICT-LOG.md`, `AGENT-MAP.md` | orchestrator (me) only |
