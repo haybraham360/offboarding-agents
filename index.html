@@ -9,80 +9,121 @@
 </head>
 <body>
   <header class="site-header">
-    <h1>Employee Offboarding Tracker</h1>
-    <p class="subtitle">Track clearance and final pay for employees who are leaving.</p>
+    <div class="container">
+      <h1>Employee Offboarding Tracker</h1>
+      <p class="subtitle">Track clearance and final pay for employees who are leaving.</p>
+    </div>
   </header>
 
   <main class="container">
     <div id="app-warning" class="warning-banner" role="alert" hidden></div>
+    <p id="save-status" class="save-status" aria-live="polite"></p>
 
-    <section class="panel" aria-labelledby="dashboard-title">
-      <h2 id="dashboard-title">Dashboard</h2>
-      <div class="stats">
-        <div class="stat">
-          <span class="stat-label">Total exits</span>
-          <span id="stat-total" class="stat-value">0</span>
-        </div>
-        <div class="stat">
-          <span class="stat-label">Fully cleared</span>
-          <span id="stat-cleared" class="stat-value">0</span>
-        </div>
-        <div class="stat">
-          <span class="stat-label">Total final pay</span>
-          <span id="stat-pay" class="stat-value">&#8358;0</span>
-        </div>
+    <div class="layout">
+      <div class="layout-side">
+        <section class="panel" aria-labelledby="form-title">
+          <h2 id="form-title">Add employee</h2>
+          <form id="employee-form" novalidate>
+            <div class="field">
+              <label for="emp-name">Name</label>
+              <input id="emp-name" type="text" maxlength="100" autocomplete="off" aria-describedby="err-name">
+              <span id="err-name" class="field-error" aria-live="polite"></span>
+            </div>
+            <div class="field">
+              <label for="emp-department">Department</label>
+              <select id="emp-department" aria-describedby="err-department"></select>
+              <span id="err-department" class="field-error" aria-live="polite"></span>
+            </div>
+            <div class="field">
+              <label for="emp-exit-type">Exit type</label>
+              <select id="emp-exit-type" aria-describedby="err-exit-type"></select>
+              <span id="err-exit-type" class="field-error" aria-live="polite"></span>
+            </div>
+            <div class="field">
+              <label for="emp-last-day">Last working day</label>
+              <input id="emp-last-day" type="date" aria-describedby="err-last-day">
+              <span id="err-last-day" class="field-error" aria-live="polite"></span>
+            </div>
+            <div class="form-actions">
+              <button id="form-submit" type="submit" class="btn btn-primary">Add employee</button>
+              <button id="form-cancel" type="button" class="btn" hidden>Cancel edit</button>
+            </div>
+          </form>
+        </section>
       </div>
-      <div class="filters">
-        <div class="field">
-          <label for="filter-search">Search by name</label>
-          <input id="filter-search" type="search" autocomplete="off" placeholder="Type a name">
-        </div>
-        <div class="field">
-          <label for="filter-status">Status</label>
-          <select id="filter-status"></select>
-        </div>
-        <div class="field">
-          <label for="filter-department">Department</label>
-          <select id="filter-department"></select>
-        </div>
+
+      <div class="layout-main">
+        <section class="panel" aria-labelledby="dashboard-title">
+          <h2 id="dashboard-title">Dashboard</h2>
+          <div class="stats">
+            <div class="stat">
+              <span class="stat-label">Total exits</span>
+              <span id="stat-total" class="stat-value">0</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Fully cleared</span>
+              <span id="stat-cleared" class="stat-value">0</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Total final pay</span>
+              <span id="stat-pay" class="stat-value">&#8358;0</span>
+            </div>
+            <div class="stat stat-overdue">
+              <span class="stat-label">Overdue</span>
+              <span id="stat-overdue" class="stat-value">0</span>
+            </div>
+          </div>
+          <details class="status-guide">
+            <summary>How statuses work</summary>
+            <ul class="status-guide-list">
+              <li class="status-guide-item">
+                <span class="badge status-not-started">Not Started</span>
+                <span class="status-guide-text">No clearances done yet.</span>
+              </li>
+              <li class="status-guide-item">
+                <span class="badge status-in-progress">In Progress</span>
+                <span class="status-guide-text">Some clearances done (1 to 5 of 6).</span>
+              </li>
+              <li class="status-guide-item">
+                <span class="badge status-ready">Ready for Final Pay</span>
+                <span class="status-guide-text">All 6 clearances done, waiting for payment.</span>
+              </li>
+              <li class="status-guide-item">
+                <span class="badge status-closed">Closed</span>
+                <span class="status-guide-text">All 6 clearances done, amount and pay date entered, and final pay marked as paid.</span>
+              </li>
+              <li class="status-guide-item">
+                <span class="badge badge-overdue">Overdue</span>
+                <span class="status-guide-text">The last working day has passed and the case is not Closed yet.</span>
+              </li>
+            </ul>
+          </details>
+        </section>
+
+        <section class="panel" aria-labelledby="list-title">
+          <h2 id="list-title">Employees leaving</h2>
+          <div class="filters">
+            <div class="field">
+              <label for="filter-search">Search by name</label>
+              <input id="filter-search" type="search" autocomplete="off" placeholder="Type a name">
+            </div>
+            <div class="field">
+              <label for="filter-status">Status</label>
+              <select id="filter-status"></select>
+            </div>
+            <div class="field">
+              <label for="filter-department">Department</label>
+              <select id="filter-department"></select>
+            </div>
+            <div class="filter-actions">
+              <button id="filter-clear" type="button" class="btn btn-clear">Clear filters</button>
+            </div>
+          </div>
+          <p id="list-count" class="list-count muted"></p>
+          <div id="employee-list" class="employee-list"></div>
+        </section>
       </div>
-    </section>
-
-    <section class="panel" aria-labelledby="form-title">
-      <h2 id="form-title">Add employee</h2>
-      <form id="employee-form" novalidate>
-        <div class="field">
-          <label for="emp-name">Name</label>
-          <input id="emp-name" type="text" maxlength="100" autocomplete="off" aria-describedby="err-name">
-          <span id="err-name" class="field-error" aria-live="polite"></span>
-        </div>
-        <div class="field">
-          <label for="emp-department">Department</label>
-          <select id="emp-department" aria-describedby="err-department"></select>
-          <span id="err-department" class="field-error" aria-live="polite"></span>
-        </div>
-        <div class="field">
-          <label for="emp-exit-type">Exit type</label>
-          <select id="emp-exit-type" aria-describedby="err-exit-type"></select>
-          <span id="err-exit-type" class="field-error" aria-live="polite"></span>
-        </div>
-        <div class="field">
-          <label for="emp-last-day">Last working day</label>
-          <input id="emp-last-day" type="date" aria-describedby="err-last-day">
-          <span id="err-last-day" class="field-error" aria-live="polite"></span>
-        </div>
-        <div class="form-actions">
-          <button id="form-submit" type="submit" class="btn btn-primary">Add employee</button>
-          <button id="form-cancel" type="button" class="btn" hidden>Cancel edit</button>
-        </div>
-      </form>
-    </section>
-
-    <section class="panel" aria-labelledby="list-title">
-      <h2 id="list-title">Employees leaving</h2>
-      <p id="list-count" class="muted"></p>
-      <div id="employee-list" class="employee-list"></div>
-    </section>
+    </div>
   </main>
 
   <script src="js/config.js"></script>
@@ -90,8 +131,10 @@
   <script src="js/storage.js"></script>
   <script src="js/format.js"></script>
   <script src="js/dom.js"></script>
+  <script src="js/feedback.js"></script>
   <script src="js/dashboard.js"></script>
   <script src="js/finalpay.js"></script>
+  <script src="js/clearance.js"></script>
   <script src="js/card.js"></script>
   <script src="js/form.js"></script>
   <script src="js/app.js"></script>

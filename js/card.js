@@ -30,39 +30,6 @@ function buildCardDetails(employee) {
   ]);
 }
 
-function toggleClearance(employeeId, key) {
-  updateEmployee(employeeId, (record) => {
-    record.clearances[key] = !record.clearances[key];
-  });
-}
-
-function buildClearanceButton(employee, item) {
-  const done = employee.clearances[item.key] === true;
-  const button = createEl('button', {
-    className: `clearance ${done ? 'is-done' : 'is-pending'}`,
-    attrs: {
-      type: 'button',
-      'aria-pressed': String(done),
-      'aria-label': `${item.label}: ${done ? 'Done' : 'Pending'}. Tap to change.`
-    }
-  }, [
-    createEl('span', { className: 'clearance-label', text: item.label }),
-    createEl('span', { className: 'clearance-state', text: done ? 'Done' : 'Pending' })
-  ]);
-  button.addEventListener('click', () => toggleClearance(employee.id, item.key));
-  return button;
-}
-
-function buildClearanceList(employee) {
-  const doneCount = CLEARANCE_ITEMS.filter((item) => employee.clearances[item.key]).length;
-  const grid = createEl('div', { className: 'clearance-grid' });
-  CLEARANCE_ITEMS.forEach((item) => grid.appendChild(buildClearanceButton(employee, item)));
-  return createEl('div', { className: 'clearances' }, [
-    createEl('h4', { text: `Clearance checklist (${doneCount} of ${CLEARANCE_ITEMS.length} done)` }),
-    grid
-  ]);
-}
-
 function buildCardActions(employee) {
   const editButton = createEl('button', { className: 'btn', text: 'Edit', attrs: { type: 'button' } });
   const deleteButton = createEl('button', { className: 'btn btn-danger', text: 'Delete', attrs: { type: 'button' } });
@@ -78,14 +45,21 @@ function buildEmployeeCard(employee, today) {
     buildCardHeader(employee, status, overdue),
     buildCardDetails(employee),
     buildClearanceList(employee),
-    buildFinalPaySection(employee),
+    buildFinalPaySection(employee, status),
     buildCardActions(employee)
   ]);
 }
 
 function emptyListMessage(totalCount) {
-  if (totalCount === 0) return 'No employees yet. Add one using the form above.';
-  return 'No employees match your search or filters.';
+  if (totalCount === 0) {
+    return 'No employees yet. Add the first person who is leaving with the \u201CAdd employee\u201D form.';
+  }
+  return 'No employees match your search or filters. Press \u201CClear filters\u201D to see everyone.';
+}
+
+function listCountText(visibleCount, totalCount) {
+  if (totalCount === 0) return '';
+  return `Showing ${visibleCount} of ${totalCount} ${totalCount === 1 ? 'employee' : 'employees'}`;
 }
 
 function renderEmployeeList(employees) {
@@ -93,9 +67,7 @@ function renderEmployeeList(employees) {
   const visible = getVisibleEmployees(employees);
   const today = todayLocal();
   clearChildren(list);
-  byId('list-count').textContent = hasActiveFilters()
-    ? `Showing ${visible.length} of ${employees.length}`
-    : '';
+  byId('list-count').textContent = listCountText(visible.length, employees.length);
   if (visible.length === 0) {
     list.appendChild(createEl('p', { className: 'empty-state', text: emptyListMessage(employees.length) }));
     return;

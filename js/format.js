@@ -1,5 +1,10 @@
-const nairaFormatter = new Intl.NumberFormat('en-NG', {
+const wholeNairaFormatter = new Intl.NumberFormat('en-NG', {
   minimumFractionDigits: 0,
+  maximumFractionDigits: 0
+});
+
+const koboNairaFormatter = new Intl.NumberFormat('en-NG', {
+  minimumFractionDigits: 2,
   maximumFractionDigits: 2
 });
 
@@ -10,13 +15,19 @@ const STATUS_CLASS_NAMES = {
   [STATUS.CLOSED]: 'status-closed'
 };
 
+function formatPlainAmount(amount) {
+  const rounded = Math.round(amount * 100) / 100;
+  const formatter = Number.isInteger(rounded) ? wholeNairaFormatter : koboNairaFormatter;
+  return formatter.format(rounded);
+}
+
 function formatNaira(amount) {
   const value = typeof amount === 'number' && Number.isFinite(amount) ? amount : 0;
-  return `\u20A6${nairaFormatter.format(value)}`;
+  return `\u20A6${formatPlainAmount(value)}`;
 }
 
 function formatAmountInput(amount) {
-  return typeof amount === 'number' && Number.isFinite(amount) ? nairaFormatter.format(amount) : '';
+  return typeof amount === 'number' && Number.isFinite(amount) ? formatPlainAmount(amount) : '';
 }
 
 function formatDisplayDate(isoDate) {

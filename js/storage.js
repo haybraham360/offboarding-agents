@@ -2,7 +2,8 @@ const storageConfig = typeof module !== 'undefined'
   ? require('./config.js')
   : { STORAGE_KEY, CLEARANCE_ITEMS };
 
-const WARNING_CORRUPT = 'Saved data could not be read, so the list is empty. Your next change will replace the damaged data.';
+const BACKUP_KEY = `${storageConfig.STORAGE_KEY}.backup`;
+const WARNING_CORRUPT = 'Saved data could not be read, so the list is empty. A backup copy of the damaged data was kept in this browser.';
 const WARNING_PARTIAL = 'Some saved records were damaged and have been skipped.';
 const WARNING_UNAVAILABLE = 'Browser storage is not available. Changes will be lost when the page is refreshed.';
 
@@ -75,14 +76,27 @@ function readRawData(store) {
   }
 }
 
-function parseEmployees(text) {
+function keepBackupOnce(store, text) {
+  try {
+    if (store.getItem(BACKUP_KEY) === null) store.setItem(BACKUP_KEY, text);
+  } catch (error) {
+    return;
+  }
+}
+
+function corruptResult(store, text) {
+  keepBackupOnce(store, text);
+  return { employees: [], warning: WARNING_CORRUPT };
+}
+
+function parseEmployees(store, text) {
   let parsed;
   try {
     parsed = JSON.parse(text);
   } catch (error) {
-    return { employees: [], warning: WARNING_CORRUPT };
+    return corruptResult(store, text);
   }
-  if (!Array.isArray(parsed)) return { employees: [], warning: WARNING_CORRUPT };
+  if (!Array.isArray(parsed)) return corruptResult(store, text);
   const employees = parsed.map(normalizeEmployee).filter(Boolean);
   const warning = employees.length < parsed.length ? WARNING_PARTIAL : null;
   return { employees, warning };
@@ -94,7 +108,7 @@ function loadEmployees() {
   const raw = readRawData(store);
   if (raw.failed) return { employees: [], warning: WARNING_UNAVAILABLE };
   if (raw.text === null || raw.text.trim() === '') return { employees: [], warning: null };
-  return parseEmployees(raw.text);
+  return parseEmployees(store, raw.text);
 }
 
 function saveEmployees(employees) {

@@ -1,4 +1,4 @@
-const appState = { employees: [] };
+const appState = { employees: [], finalPayOpen: {} };
 
 function timestampNow() {
   return new Date().toISOString();
@@ -27,12 +27,6 @@ function createEmployee(input) {
   };
 }
 
-function showWarning(message) {
-  const banner = byId('app-warning');
-  banner.textContent = message || '';
-  banner.hidden = !message;
-}
-
 function renderAll() {
   renderDashboard(appState.employees);
   renderEmployeeList(appState.employees);
@@ -40,10 +34,12 @@ function renderAll() {
 
 function commitChanges() {
   saveEmployees(appState.employees);
-  if (!lastSaveSucceeded()) {
-    showWarning('Changes could not be saved in this browser. They will be lost when the page is refreshed.');
-  }
+  reportSaveResult();
   renderAll();
+}
+
+function findEmployee(id) {
+  return appState.employees.find((employee) => employee.id === id);
 }
 
 function addEmployee(input) {
@@ -52,7 +48,7 @@ function addEmployee(input) {
 }
 
 function updateEmployee(id, applyChange) {
-  const record = appState.employees.find((employee) => employee.id === id);
+  const record = findEmployee(id);
   if (!record) return;
   applyChange(record);
   record.updatedAt = timestampNow();
@@ -60,11 +56,12 @@ function updateEmployee(id, applyChange) {
 }
 
 function deleteEmployee(id) {
-  const record = appState.employees.find((employee) => employee.id === id);
+  const record = findEmployee(id);
   if (!record) return;
   const label = record.name || 'this employee';
   if (!window.confirm(`Delete ${label}? This cannot be undone.`)) return;
   appState.employees = appState.employees.filter((employee) => employee.id !== id);
+  delete appState.finalPayOpen[id];
   if (formState.editingId === id) resetEmployeeForm();
   commitChanges();
 }

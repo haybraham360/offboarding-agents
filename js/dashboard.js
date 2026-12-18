@@ -5,6 +5,12 @@ function renderDashboard(employees) {
   byId('stat-total').textContent = String(totals.totalExits);
   byId('stat-cleared').textContent = String(totals.fullyCleared);
   byId('stat-pay').textContent = formatNaira(totals.totalFinalPay);
+  byId('stat-overdue').textContent = String(countOverdue(employees));
+}
+
+function countOverdue(employees) {
+  const today = todayLocal();
+  return employees.filter((employee) => isOverdue(employee, today)).length;
 }
 
 function matchesFilters(employee) {
@@ -19,10 +25,6 @@ function getVisibleEmployees(employees) {
   return employees.filter(matchesFilters);
 }
 
-function hasActiveFilters() {
-  return Boolean(filterState.search.trim() || filterState.status || filterState.department);
-}
-
 function bindFilter(id, key, onChange) {
   const input = byId(id);
   const eventName = input.tagName === 'SELECT' ? 'change' : 'input';
@@ -32,10 +34,21 @@ function bindFilter(id, key, onChange) {
   });
 }
 
+function clearFilters(onChange) {
+  filterState.search = '';
+  filterState.status = '';
+  filterState.department = '';
+  byId('filter-search').value = '';
+  byId('filter-status').value = '';
+  byId('filter-department').value = '';
+  onChange();
+}
+
 function initFilters(onChange) {
   fillSelect(byId('filter-status'), Object.values(STATUS), 'All statuses');
   fillSelect(byId('filter-department'), DEPARTMENTS, 'All departments');
   bindFilter('filter-search', 'search', onChange);
   bindFilter('filter-status', 'status', onChange);
   bindFilter('filter-department', 'department', onChange);
+  byId('filter-clear').addEventListener('click', () => clearFilters(onChange));
 }

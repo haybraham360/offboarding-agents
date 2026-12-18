@@ -65,12 +65,32 @@ function handleFinalPaySave(employee, inputs, errorNode) {
   const message = validateFinalPay(employee, finalPay);
   setFieldError(inputs.amount, errorNode, message);
   if (message) return;
+  appState.finalPayOpen[employee.id] = true;
   updateEmployee(employee.id, (record) => {
     record.finalPay = finalPay;
   });
 }
 
-function buildFinalPaySection(employee) {
+function finalPaySummaryText(finalPay) {
+  if (finalPay.paid) return 'Final pay: paid \u2713';
+  if (finalPay.amount === null) return 'Final pay: not entered yet';
+  const payDate = finalPay.payDate ? formatDisplayDate(finalPay.payDate) : 'not set';
+  return `Final pay: ${formatNaira(finalPay.amount)}, pay date ${payDate}`;
+}
+
+function isFinalPayOpen(employeeId, status) {
+  const remembered = appState.finalPayOpen[employeeId];
+  return typeof remembered === 'boolean' ? remembered : status === STATUS.READY;
+}
+
+function rememberFinalPayToggle(details, employeeId, renderedOpen) {
+  details.addEventListener('toggle', () => {
+    const remembered = typeof appState.finalPayOpen[employeeId] === 'boolean';
+    if (details.open !== renderedOpen || remembered) appState.finalPayOpen[employeeId] = details.open;
+  });
+}
+
+function buildFinalPayBody(employee) {
   const inputs = {
     amount: buildAmountInput(employee),
     payDate: buildPayDateInput(employee),
@@ -84,8 +104,7 @@ function buildFinalPaySection(employee) {
   const saveButton = createEl('button', { className: 'btn btn-primary', text: 'Save final pay', attrs: { type: 'button' } });
   saveButton.addEventListener('click', () => handleFinalPaySave(employee, inputs, errorNode));
 
-  return createEl('div', { className: 'final-pay' }, [
-    createEl('h4', { text: 'Final pay' }),
+  return createEl('div', { className: 'final-pay-body' }, [
     createEl('p', { className: 'notice', text: FINAL_PAY_NOTICE }),
     buildPayField('Final pay (NGN)', inputs.amount, errorNode),
     buildPayField('Pay date', inputs.payDate),
@@ -96,4 +115,15 @@ function buildFinalPaySection(employee) {
     ]),
     saveButton
   ]);
+}
+
+function buildFinalPaySection(employee, status) {
+  const open = isFinalPayOpen(employee.id, status);
+  const details = createEl('details', { className: 'final-pay' }, [
+    createEl('summary', { className: 'final-pay-summary', text: finalPaySummaryText(employee.finalPay) }),
+    buildFinalPayBody(employee)
+  ]);
+  details.open = open;
+  rememberFinalPayToggle(details, employee.id, open);
+  return details;
 }
